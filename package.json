@@ -1,0 +1,19 @@
+{
+  "name": "star-stone-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Star Stone loading list (Capacitor wrapper)",
+  "scripts": {
+    "sync": "npx cap sync",
+    "android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "6.1.2",
+    "@capacitor/android": "6.1.2",
+    "@capacitor/filesystem": "6.0.1",
+    "@capacitor/share": "6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.1.2"
+  }
+}
