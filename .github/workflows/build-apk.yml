@@ -98,20 +98,20 @@ jobs:
               }
           '''
           s, n1 = re.subn(r'^android \{\n', cfg, s, count=1, flags=re.M)
-          s, n2 = re.subn(r'buildTypes \{\n', 'buildTypes {\n        release {\n            signingConfig signingConfigs.release\n        }\n', s, count=1)
+          s, n2 = re.subn(r'buildTypes \{\n', 'buildTypes {\n        debug {\n            signingConfig signingConfigs.release\n        }\n', s, count=1)
           assert n1 == 1 and n2 == 1
           open(p, 'w', encoding='utf8').write(s)
           PY
           python3 sign_patch.py
 
-      - name: Build signed APK
+      - name: Build signed APK (debug type, our key)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: star-stone-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
