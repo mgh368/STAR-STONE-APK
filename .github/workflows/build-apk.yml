@@ -75,14 +75,43 @@ jobs:
           done
           rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
-      - name: Build debug APK
+      - name: Sign with the permanent key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+          KEY_ALIAS: starstone
+        run: |
+          printf '%s' "$KEYSTORE_B64" | base64 -d > android/app/starstone.jks
+          cat > sign_patch.py <<'PY'
+          import re
+          p = 'android/app/build.gradle'
+          s = open(p, encoding='utf8').read()
+          cfg = '''android {
+              signingConfigs {
+                  release {
+                      storeFile file("starstone.jks")
+                      storePassword System.getenv("KS_PASS")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASS")
+                  }
+              }
+          '''
+          s, n1 = re.subn(r'^android \{\n', cfg, s, count=1, flags=re.M)
+          s, n2 = re.subn(r'buildTypes \{\n', 'buildTypes {\n        release {\n            signingConfig signingConfigs.release\n        }\n', s, count=1)
+          assert n1 == 1 and n2 == 1
+          open(p, 'w', encoding='utf8').write(s)
+          PY
+          python3 sign_patch.py
+
+      - name: Build signed APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: star-stone-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
