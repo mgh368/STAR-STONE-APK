@@ -83,6 +83,10 @@ jobs:
           KEY_ALIAS: starstone
         run: |
           printf '%s' "$KEYSTORE_B64" | base64 -d > android/app/starstone.jks
+          if ! keytool -list -keystore android/app/starstone.jks -storepass "$KS_PASS" >/dev/null 2>&1; then
+            echo 'ERROR: KEYSTORE_B64 or KS_PASS secret is wrong. Copy only the long base64 line again.'
+            exit 1
+          fi
           cat > sign_patch.py <<'PY'
           import re
           p = 'android/app/build.gradle'
