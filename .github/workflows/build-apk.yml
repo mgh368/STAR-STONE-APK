@@ -37,6 +37,18 @@ jobs:
       - name: Sync web files
         run: npx cap sync android
 
+      - name: Keep bottom menu still when the keyboard opens
+        run: |
+          cat > keyboard_mode.py <<'PY'
+          import re
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf8').read()
+          if 'windowSoftInputMode' not in s:
+              s = re.sub(r'(<activity[^>]*android:name="\.MainActivity")', r'\1 android:windowSoftInputMode="adjustNothing"', s, count=1)
+          open(p, 'w', encoding='utf8').write(s)
+          PY
+          python3 keyboard_mode.py
+
       - name: Add storage permissions
         run: |
           cat > add_perm.py <<'PY'
